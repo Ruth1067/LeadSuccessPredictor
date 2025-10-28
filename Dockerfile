@@ -1,34 +1,37 @@
 # ---------- שלב 1: בניית ה-Frontend ----------
 FROM node:18 AS frontend-builder
+
 WORKDIR /app/frontend
 
-# התקנת תלויות ובניית פרונטאנד
+# העתקת קובצי package.json ו- package-lock.json
 COPY frontend/package*.json ./
+
+# התקנת התלויות
 RUN npm install
+
+# העתקת כל קבצי ה-Frontend
 COPY frontend/ .
-RUN npm run build
 
-# ---------- שלב 2: הרצת ה-Backend עם FastAPI ----------
+# הפעלת Vite build בלבד (בלי tsc)
+RUN npx vite build
+
+# ---------- שלב 2: הרצת ה-Backend עם Python ----------
 FROM python:3.10-slim
-
-# הגדרות בסיסיות
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# התקנת תלויות
+# העתקת קובץ הדרישות והתקנת התלויות
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org -r requirements.txt
 
-# העתקת קבצי השרת
+# העתקת קבצי ה-Backend
 COPY backend/ .
 
-# העתקת בניית הפרונטאנד (build) לתוך backend/public
-COPY --from=frontend-builder /app/frontend/dist ./frontend_dist
+# העתקת תיקיית ה-Frontend המוכנה מהשלב הקודם
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-# חשיפת הפורט
+# הגדרת הפורט
 EXPOSE 8000
 
-# הרצת השרת עם Gunicorn + Uvicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "-k", "uvicorn.workers.UvicornWorker", "main:app"]
+# פקודת הרצת ה-Backend (למשל FastAPI)
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
