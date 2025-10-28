@@ -94,7 +94,7 @@ export default function MeetingInsights({ insights }: MeetingInsightsProps) {
         <strong style={{ color: '#555' }}>איכות התזמון:</strong>
         <span
           className={`timing-badge ${getTimingClass(timingQuality)}`}
-          style={{ marginRight: '10px' }}
+          style={{ marginRight: '10px', color: '#1a1a1a', fontWeight: 700 }}
         >
           {getTimingIcon(timingQuality)} {timingQuality}
         </span>
